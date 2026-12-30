@@ -73,6 +73,19 @@ Held-out test set (1,758 customers, 467 of whom churned):
 
 ---
 
+## Project Structure
+
+```
+churn/data.py             Load and check the customer data
+churn/model.py            Model pipeline and threshold selection
+churn/train.py            Train, evaluate and save the model
+churn/predict.py          Score customers with the saved model
+tests/                    Tests
+telcocustomerchurn.ipynb  Full analysis
+```
+
+---
+
 ## Tech Stack
 
 - Python, Pandas, NumPy
@@ -106,6 +119,19 @@ curl -L -o data/WA_Fn-UseC_-Telco-Customer-Churn.csv https://raw.githubuserconte
 4. Run the notebook:
 ```sh
 jupyter notebook telcocustomerchurn.ipynb
+```
+
+5. Or train and predict from the command line:
+```sh
+python -m churn.train
+python -m churn.predict customers.csv
+```
+
+`churn.train` prints the held-out results above and saves the model with its threshold to `models/churn_model.joblib`. `churn.predict` reads a CSV with the same columns as the dataset (`Churn` is not needed) and writes each customer's churn probability and a Yes/No flag to `predictions.csv`. Use `--min-precision` with `churn.train` to change the balance between recall and false alarms.
+
+6. Run the tests, which do not need the dataset:
+```sh
+python -m pytest
 ```
 
 The results above use the pinned versions. Other versions can shift them slightly.
