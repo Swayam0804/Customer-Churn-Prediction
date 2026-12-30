@@ -1,6 +1,6 @@
 # Customer Churn Prediction
 
-A machine learning pipeline to predict telecom customer churn, with emphasis on correctly identifying churners (high Recall on minority class).
+A machine learning pipeline to predict telecom customer churn, with a focus on recall for the minority class (customers who churn).
 
 📓 [View full analysis on Kaggle](https://www.kaggle.com/code/swyamsreepatra/telcocustomerchurn)
 
@@ -43,7 +43,8 @@ Raw Data → Cleaning → EDA → Encoding → Train/Test Split → SMOTE → Ra
 
 | Metric                     | Value                                    |
 |----------------------------|------------------------------------------|
-| **Recall (churned class)** | 0.82 — captures 82% of at-risk customers |
+| **Recall (churned class)** | 0.59 — finds 59% of customers who churn   |
+| **Precision (churned class)** | 0.55 — 55% of flagged customers churn |
 | **AUC Score**              | 0.805                                    |
 | **CV Mean Recall**         | 0.581                                    |
 | **CV Std Dev**             | 0.045                                    |
@@ -70,14 +71,6 @@ Raw Data → Cleaning → EDA → Encoding → Train/Test Split → SMOTE → Ra
 
 ---
 
-## Requirements
-
-```sh
-pip install numpy pandas matplotlib seaborn scikit-learn imbalanced-learn
-```
-
----
-
 ## How to Run
 
 1. Clone the repository:
@@ -86,14 +79,24 @@ git clone https://github.com/Swayam0804/Customer-Churn-Prediction.git
 cd Customer-Churn-Prediction
 ```
 
-2. Install dependencies:
+2. Install dependencies (tested with Python 3.13):
 ```sh
-pip install numpy pandas matplotlib seaborn scikit-learn imbalanced-learn
+python -m venv .venv
+source .venv/bin/activate   # Windows: .venv\Scripts\activate
+pip install -r requirements.txt
 ```
 
-3. Run the notebook:
+3. Download `WA_Fn-UseC_-Telco-Customer-Churn.csv` from [Kaggle](https://www.kaggle.com/datasets/blastchar/telco-customer-churn) into a `data/` folder, or fetch IBM's copy without a Kaggle account:
 ```sh
-jupyter notebook customer-churn-prediction.ipynb
+mkdir -p data
+curl -L -o data/WA_Fn-UseC_-Telco-Customer-Churn.csv https://raw.githubusercontent.com/IBM/telco-customer-churn-on-icp4d/master/data/Telco-Customer-Churn.csv
 ```
 
-Or view the full analysis on Kaggle: [https://www.kaggle.com/code/swyamsreepatra/customer-churn-prediction](https://www.kaggle.com/code/swyamsreepatra/telcocustomerchurn)
+4. Run the notebook:
+```sh
+jupyter notebook telcocustomerchurn.ipynb
+```
+
+The results above come from the saved Kaggle run. Other library versions shift them slightly: with the pinned versions, churn recall is 0.60, AUC is 0.808 and CV mean recall is 0.585.
+
+Or view the full analysis on Kaggle: [https://www.kaggle.com/code/swyamsreepatra/telcocustomerchurn](https://www.kaggle.com/code/swyamsreepatra/telcocustomerchurn)
