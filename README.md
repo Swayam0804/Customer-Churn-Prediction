@@ -2,7 +2,7 @@
 
 A machine learning pipeline to predict telecom customer churn, with a focus on recall for the minority class (customers who churn).
 
-📓 [View full analysis on Kaggle](https://www.kaggle.com/code/swyamsreepatra/telcocustomerchurn)
+📓 [View the original Random Forest analysis on Kaggle](https://www.kaggle.com/code/swyamsreepatra/telcocustomerchurn)
 
 ---
 
@@ -23,7 +23,7 @@ Customer churn — when customers stop using a service — directly impacts reve
 ## Pipeline
 
 ```
-Raw Data → Cleaning → EDA → Encoding → Train/Test Split → SMOTE → Random Forest → Evaluation → ROC-AUC → CV → Feature Importance
+Raw Data → Cleaning → EDA → Encoding → Train/Test Split → SMOTE → Random Forest baseline → Evaluation → CV → Model comparison → Threshold selection → Final test
 ```
 
 ### Key decisions and why
@@ -33,30 +33,41 @@ Raw Data → Cleaning → EDA → Encoding → Train/Test Split → SMOTE → Ra
 | Missing values | Dropped 11 blank `TotalCharges` rows              | < 0.2% of data — negligible loss                                               |
 | Encoding       | LabelEncoder for binary cols, One-Hot for nominal | Avoids false ordinal relationships in multi-class features                     |
 | Split          | Stratified 75/25 **before** SMOTE                 | Prevents synthetic samples from leaking into the test set                      |
-| Imbalance      | SMOTE on training data only                       | Generates synthetic minority samples vs. simple duplication                    |
-| Model          | Random Forest (no `class_weight`)                 | SMOTE handles imbalance at data level — double-correcting would bias the model |
+| Baseline       | Random Forest with SMOTE on training data only    | Starting point; synthetic samples never reach the test set                     |
+| Final model    | Logistic Regression, no SMOTE                     | Matches the stronger alternatives in cross-validation and is easier to explain |
+| Threshold      | 0.23 instead of the default 0.5                   | Highest recall that keeps cross-validated precision at 0.50 or above           |
 | Validation     | Stratified 5-fold CV inside `ImbPipeline`         | SMOTE applied per fold — prevents data leakage across CV splits                |
 
 ---
 
 ## Results
 
-| Metric                     | Value                                    |
-|----------------------------|------------------------------------------|
-| **Recall (churned class)** | 0.59 — finds 59% of customers who churn   |
-| **Precision (churned class)** | 0.55 — 55% of flagged customers churn |
-| **AUC Score**              | 0.805                                    |
-| **CV Mean Recall**         | 0.581                                    |
-| **CV Std Dev**             | 0.045                                    |
+Held-out test set (1,758 customers, 467 of whom churned):
 
-- Metric prioritized: **Recall** — a missed churner (false negative) costs more than a false alarm
+| Metric (churned class) | Random Forest + SMOTE at 0.5 | Logistic Regression at 0.23 |
+|------------------------|------------------------------|-----------------------------|
+| **Recall**             | 0.60                         | **0.84**                    |
+| **Precision**          | 0.57                         | 0.49                        |
+| **F1**                 | 0.59                         | 0.61                        |
+| **AUC Score**          | 0.808                        | 0.840                       |
+| Churners found         | 280 of 467                   | 391 of 467                  |
+| False alarms           | 209                          | 415                         |
+
+- The final model finds 111 more churners, at the cost of 206 more false alarms. Overall accuracy drops from 0.77 to 0.72.
+- The model and threshold were chosen with 5-fold cross-validation on the training data, where the final model reached 0.84 recall at 0.50 precision.
+- Lowering the threshold matters most: in cross-validation, the Random Forest alone goes from 0.59 to 0.76 recall under the same rule.
+- Recall is prioritized because a missed churner is assumed to cost more than a false alarm. Raise `MIN_PRECISION` in the notebook if contacting customers is expensive.
 - Customers on **month-to-month contracts** with **short tenure** and **high monthly charges** are most at risk
 
-### Feature Importance
+### Precision-Recall Trade-off
+
+![Precision-Recall Trade-off](plots/precision_recall.png)
+
+### Feature Importance (Random Forest baseline)
 
 ![Feature Importance](plots/feature_importance.png)
 
-### ROC-AUC Curve
+### ROC-AUC Curve (Random Forest baseline)
 
 ![ROC Curve](plots/roc_curve.png)
 
@@ -65,7 +76,7 @@ Raw Data → Cleaning → EDA → Encoding → Train/Test Split → SMOTE → Ra
 ## Tech Stack
 
 - Python, Pandas, NumPy
-- Scikit-learn (Random Forest, StratifiedKFold, cross-validation)
+- Scikit-learn (Logistic Regression, Random Forest, Gradient Boosting, StratifiedKFold, cross-validation)
 - Imbalanced-learn (SMOTE, ImbPipeline)
 - Matplotlib, Seaborn
 
@@ -97,6 +108,6 @@ curl -L -o data/WA_Fn-UseC_-Telco-Customer-Churn.csv https://raw.githubuserconte
 jupyter notebook telcocustomerchurn.ipynb
 ```
 
-The results above come from the saved Kaggle run. Other library versions shift them slightly: with the pinned versions, churn recall is 0.60, AUC is 0.808 and CV mean recall is 0.585.
+The results above use the pinned versions. Other versions can shift them slightly.
 
-Or view the full analysis on Kaggle: [https://www.kaggle.com/code/swyamsreepatra/telcocustomerchurn](https://www.kaggle.com/code/swyamsreepatra/telcocustomerchurn)
+The earlier Random Forest version is on Kaggle: [https://www.kaggle.com/code/swyamsreepatra/telcocustomerchurn](https://www.kaggle.com/code/swyamsreepatra/telcocustomerchurn)
