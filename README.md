@@ -103,16 +103,28 @@ git clone https://github.com/Swayam0804/Customer-Churn-Prediction.git
 cd Customer-Churn-Prediction
 ```
 
-2. Install dependencies (tested with Python 3.13):
-```sh
+2. Create and activate a virtual environment (tested with Python 3.13).
+
+Windows (Command Prompt):
+```bat
 python -m venv .venv
-source .venv/bin/activate   # Windows: .venv\Scripts\activate
-pip install -r requirements.txt
+.venv\Scripts\activate
+```
+
+macOS or Linux:
+```sh
+python3 -m venv .venv
+source .venv/bin/activate
+```
+
+Then install the dependencies:
+```sh
+python -m pip install -r requirements.txt
 ```
 
 3. Download `WA_Fn-UseC_-Telco-Customer-Churn.csv` from [Kaggle](https://www.kaggle.com/datasets/blastchar/telco-customer-churn) into a `data/` folder, or fetch IBM's copy without a Kaggle account:
 ```sh
-mkdir -p data
+mkdir data
 curl -L -o data/WA_Fn-UseC_-Telco-Customer-Churn.csv https://raw.githubusercontent.com/IBM/telco-customer-churn-on-icp4d/master/data/Telco-Customer-Churn.csv
 ```
 
